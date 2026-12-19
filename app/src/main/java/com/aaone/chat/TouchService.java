@@ -1,0 +1,18 @@
+package com.aaone.chat;
+import android.accessibilityservice.AccessibilityService;
+import android.app.*;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.os.*;
+import android.view.*;
+import android.view.accessibility.AccessibilityEvent;
+import android.widget.TextView;
+import org.json.*;
+
+public class TouchService extends AccessibilityService {
+    private boolean showing;
+    @Override public void onAccessibilityEvent(AccessibilityEvent e){if(showing)return;PowerManager power=getSystemService(PowerManager.class);KeyguardManager keyguard=getSystemService(KeyguardManager.class);if(!power.isInteractive()||keyguard.isKeyguardLocked())return;
+       synchronized(WatchService.class){android.content.SharedPreferences p=getSharedPreferences("watch",0);try{JSONArray q=new JSONArray(p.getString("queue","[]"));if(q.length()==0)return;String text=q.getString(0);JSONArray rest=new JSONArray();for(int i=1;i<q.length();i++)rest.put(q.get(i));showing=true;TextView view=new TextView(this);view.setText(text);view.setTextSize(26);view.setTextColor(Color.WHITE);view.setBackgroundColor(0xee242532);view.setGravity(Gravity.CENTER);view.setPadding(40,40,40,40);WindowManager wm=getSystemService(WindowManager.class);WindowManager.LayoutParams lp=new WindowManager.LayoutParams(-1,-1,WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT);wm.addView(view,lp);p.edit().putString("queue",rest.toString()).apply();new Handler(getMainLooper()).postDelayed(()->{try{wm.removeView(view);}catch(Exception ignored){}showing=false;},2000);}catch(Exception ex){showing=false;}}
+    }
+    @Override public void onInterrupt(){}
+}
