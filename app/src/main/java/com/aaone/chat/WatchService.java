@@ -19,8 +19,8 @@ public class WatchService extends Service {
    synchronized(WatchService.class){JSONArray pending=new JSONArray(p.getString("receipts","[]"));JSONArray remaining=new JSONArray();for(int i=1;i<pending.length();i++)remaining.put(pending.get(i));p.edit().putString("receipts",remaining.toString()).apply();}
  }
  boolean enabled=accessibilityEnabled();boolean wasEnabled=p.getBoolean("access_enabled",false);if(!enabled&&(wasEnabled||!p.getString("queue","[]").equals("[]")))notifyMessage("접근성 권한이 꺼져 있어요","폰 키면 전달 메시지를 표시하려면 접근성을 켜 주세요.",42);p.edit().putBoolean("access_enabled",enabled).apply();
- }catch(Exception ignored){} finally{polling.set(false);} });handler.postDelayed(this,3000);}};
-    @Override public int onStartCommand(Intent i,int flags,int id){return START_STICKY;}
+ }catch(Exception e){android.util.Log.w("Messenger","Message check failed",e);} finally{polling.set(false);} });handler.removeCallbacks(this);handler.postDelayed(this,1500);}};
+    @Override public int onStartCommand(Intent i,int flags,int id){handler.removeCallbacks(poll);handler.post(poll);return START_STICKY;}
     @Override public void onDestroy(){handler.removeCallbacks(poll);super.onDestroy();}
     @Override public IBinder onBind(Intent i){return null;}
 }

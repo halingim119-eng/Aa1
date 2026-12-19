@@ -11,7 +11,7 @@ public class Api {
     static final String KEY="sb_publishable_Xn2UjMtIkzXQU_6xPlMvrg_Rtc9VY0v";
     private final SharedPreferences prefs;
     Api(Context c){prefs=c.getSharedPreferences("site_chat",0);}
-    synchronized String request(String method,String path,JSONObject body,boolean retry) throws Exception {
+    String request(String method,String path,JSONObject body,boolean retry) throws Exception {
         HttpURLConnection c=(HttpURLConnection)new URL(BASE+path).openConnection();
         c.setConnectTimeout(12000); c.setReadTimeout(22000); c.setRequestMethod(method);
         c.setRequestProperty("apikey",KEY); c.setRequestProperty("Content-Type","application/json");
