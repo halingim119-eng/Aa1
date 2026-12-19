@@ -19,3 +19,7 @@ GitHub Actions의 Build Android APK 실행이 성공하면 `messenger-debug` 아
 ## 사진 전송 설정
 
 Supabase SQL Editor에서 `photo-storage.sql`을 추가로 한 번 실행하세요. 사진은 비공개 버킷에 JPEG로 저장되며 보낸 사람과 받는 사람만 읽을 수 있습니다. 사진은 최대 1600px로 축소됩니다.
+
+## 읽음 및 입력 중 표시
+
+Supabase SQL Editor에서 `read-typing.sql`을 한 번 실행하세요. 입력 중 표시는 대화 상대에게만 표시되며 잠시 후 사라집니다. 앱 안의 테스트 버튼은 서버 전송 없이 화면과 기기 알림을 시연합니다.

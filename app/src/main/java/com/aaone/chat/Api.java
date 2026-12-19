@@ -32,6 +32,9 @@ public class Api {
     JSONArray profiles()throws Exception{return new JSONArray(request("GET","/rest/v1/messenger_profiles?select=id,name&order=name",null,true));}
     JSONArray messages()throws Exception{return new JSONArray(request("GET","/rest/v1/messenger_messages?select=*&order=id.desc&limit=200",null,true));}
     void send(String to,String body,boolean delayed)throws Exception{request("POST","/rest/v1/messenger_messages",new JSONObject().put("sender",uid()).put("recipient",to).put("body",body).put("delayed",delayed),true);}
+    void markRead(long id)throws Exception {request("POST","/rest/v1/rpc/messenger_mark_read",new JSONObject().put("p_id",id),true);}
+    void typing(String peer,boolean value)throws Exception {request("POST","/rest/v1/rpc/messenger_set_typing",new JSONObject().put("p_peer",peer).put("p_typing",value),true);}
+    boolean isTyping(String peer)throws Exception {return request("POST","/rest/v1/rpc/messenger_is_typing",new JSONObject().put("p_peer",peer),true).trim().equals("true");}
     String uid(){return prefs.getString("uid","");}
     byte[] storage(String method,String path,byte[] data,boolean retry)throws Exception {
         HttpURLConnection c=(HttpURLConnection)new URL(BASE+"/storage/v1/object/"+(method.equals("GET")?"authenticated/":"")+"messenger-photos/"+path).openConnection();
