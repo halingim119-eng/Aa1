@@ -33,4 +33,13 @@ public class Api {
     JSONArray messages()throws Exception{return new JSONArray(request("GET","/rest/v1/messenger_messages?select=*&order=id.desc&limit=200",null,true));}
     void send(String to,String body,boolean delayed)throws Exception{request("POST","/rest/v1/messenger_messages",new JSONObject().put("sender",uid()).put("recipient",to).put("body",body).put("delayed",delayed),true);}
     String uid(){return prefs.getString("uid","");}
+    byte[] storage(String method,String path,byte[] data,boolean retry)throws Exception {
+        HttpURLConnection c=(HttpURLConnection)new URL(BASE+"/storage/v1/object/"+(method.equals("GET")?"authenticated/":"")+"messenger-photos/"+path).openConnection();
+        c.setConnectTimeout(15000);c.setReadTimeout(25000);c.setRequestMethod(method);c.setRequestProperty("apikey",KEY);c.setRequestProperty("Authorization","Bearer "+prefs.getString("access",""));
+        if(data!=null){c.setDoOutput(true);c.setRequestProperty("Content-Type","image/jpeg");try(OutputStream out=c.getOutputStream()){out.write(data);}}
+        int status=c.getResponseCode();InputStream in=status<400?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();if(in!=null){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);in.close();}c.disconnect();
+        if(status==401&&retry){refresh();return storage(method,path,data,false);}if(status<200||status>=300)throw new IOException("사진 서버 오류 ("+status+"): "+out.toString("UTF-8"));return out.toByteArray();
+    }
+    String uploadPhoto(String recipient,byte[] data)throws Exception {String path=uid()+"/"+recipient+"/"+java.util.UUID.randomUUID()+".jpg";storage("POST",path,data,true);return path;}
+    byte[] downloadPhoto(String path)throws Exception {if(!path.matches("[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}\\.jpg"))throw new IOException("Invalid photo path");return storage("GET",path,null,true);}
 }
