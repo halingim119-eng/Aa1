@@ -35,6 +35,7 @@ public class Api {
     void markRead(long id)throws Exception {request("POST","/api/read",new JSONObject().put("p_id",id),true);}
     void typing(String peer,boolean value)throws Exception {request("POST","/api/typing",new JSONObject().put("p_peer",peer).put("p_typing",value),true);}
     boolean isTyping(String peer)throws Exception {return request("POST","/api/is-typing",new JSONObject().put("p_peer",peer),true).trim().equals("true");}
+    void schedule(String to,String body,boolean delayed,int seconds)throws Exception{request("POST","/api/schedule",new JSONObject().put("recipient",to).put("body",body).put("delayed",delayed).put("seconds",seconds),true);}
     String uid(){return prefs.getString("uid","");}
     long waitEvents(long id)throws Exception{return new JSONObject(request("GET","/api/events?after="+id,null,true)).optLong("latest",id);}
     byte[] storage(String method,String path,byte[] data,boolean retry)throws Exception {
