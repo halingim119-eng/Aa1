@@ -2,5 +2,5 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.aaone.chat'
     compileSdk 35
-    defaultConfig { applicationId 'com.aaone.chat'; minSdk 26; targetSdk 33; versionCode 6; versionName '1.5' }
+    defaultConfig { applicationId 'com.aaone.chat'; minSdk 26; targetSdk 33; versionCode 7; versionName '1.6' }
 }

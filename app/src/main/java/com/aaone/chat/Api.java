@@ -32,6 +32,8 @@ public class Api {
     JSONArray profiles()throws Exception{return new JSONArray(request("GET","/api/profiles",null,true));}
     JSONArray messages()throws Exception{return new JSONArray(request("GET","/api/messages",null,true));}
     void send(String to,String body,boolean delayed)throws Exception{request("POST","/api/messages",new JSONObject().put("sender",uid()).put("recipient",to).put("body",body).put("delayed",delayed),true);}
+    void sendWithId(String to,String body,boolean delayed,String id)throws Exception{request("POST","/api/messages",new JSONObject().put("recipient",to).put("body",body).put("delayed",delayed).put("client_id",id),true);}
+    void scheduleWithId(String to,String body,boolean delayed,int seconds,String id)throws Exception{request("POST","/api/schedule",new JSONObject().put("recipient",to).put("body",body).put("delayed",delayed).put("seconds",seconds).put("client_id",id),true);}
     void setAppStatus(String label)throws Exception {request("POST","/api/status",new JSONObject().put("app",label),true);}
     void markRead(long id)throws Exception {request("POST","/api/read",new JSONObject().put("p_id",id),true);}
     void typing(String peer,boolean value)throws Exception {request("POST","/api/typing",new JSONObject().put("p_peer",peer).put("p_typing",value),true);}
